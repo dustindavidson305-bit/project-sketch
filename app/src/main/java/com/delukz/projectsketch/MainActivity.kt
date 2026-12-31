@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var textureView: TextureView
     private lateinit var frozenView: ImageView
-    private lateinit var overlay: OverlayView
+    private lateinit var overlayView: OverlayView
     private lateinit var hint: TextView
     private lateinit var panel: ScrollView
     private lateinit var lockBtn: Button
@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(frozenView)
 
-        overlay = OverlayView(this).apply {
+        overlayView = OverlayView(this).apply {
             layoutParams = FrameLayout.LayoutParams(-1, -1)
             opacity = prefs.getFloat("opacity", 0.55f)
             gridOn = prefs.getBoolean("grid", false)
@@ -200,7 +200,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        root.addView(overlay)
+        root.addView(overlayView)
 
         hint = TextView(this).apply {
             text = "Tap 📷 Photo, pick a picture, hold the phone over your paper and trace.\nDrag = move · pinch = resize · two fingers twist = rotate"
@@ -258,8 +258,8 @@ class MainActivity : ComponentActivity() {
         }
         panelInner.addView(spinner)
 
-        panelInner.addView(sliderRow("Opacity", 5, 100, (overlay.opacity * 100).toInt(),
-            { "$it%" }) { overlay.opacity = it / 100f })
+        panelInner.addView(sliderRow("Opacity", 5, 100, (overlayView.opacity * 100).toInt(),
+            { "$it%" }) { overlayView.opacity = it / 100f })
         panelInner.addView(sliderRow("Stencil level", 0, 255, settings.threshold,
             { "$it" }) { settings = settings.copy(threshold = it); applyFilters() })
         panelInner.addView(sliderRow("Shading levels", 2, 8, settings.shadingLevels,
@@ -271,8 +271,8 @@ class MainActivity : ComponentActivity() {
         panelInner.addView(sliderRow("Darkness / contrast", -100, 100, settings.contrast,
             { "$it" }) { settings = settings.copy(contrast = it); applyFilters() })
         panelInner.addView(sliderRow("Rotation", -180, 180,
-            overlay.rotationDeg.toInt().coerceIn(-180, 180), { "$it°" }) {
-            overlay.rotationDeg = it.toFloat(); overlay.invalidate()
+            overlayView.rotationDeg.toInt().coerceIn(-180, 180), { "$it°" }) {
+            overlayView.rotationDeg = it.toFloat(); overlayView.invalidate()
         })
 
         val checks = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -286,31 +286,31 @@ class MainActivity : ComponentActivity() {
         })
         checks.addView(CheckBox(this).apply {
             text = "Grid"; setTextColor(Color.WHITE); textSize = 16f
-            isChecked = overlay.gridOn
+            isChecked = overlayView.gridOn
             layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f)
-            setOnCheckedChangeListener { _, c -> overlay.gridOn = c }
+            setOnCheckedChangeListener { _, c -> overlayView.gridOn = c }
         })
         panelInner.addView(checks)
 
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row2.addView(bigButton("✂ Crop") { openCrop() })
         row2.addView(bigButton("⇋ Flip H") {
-            overlay.flipH = !overlay.flipH; overlay.invalidate(); saveSettings()
+            overlayView.flipH = !overlayView.flipH; overlayView.invalidate(); saveSettings()
         })
         row2.addView(bigButton("⇵ Flip V") {
-            overlay.flipV = !overlay.flipV; overlay.invalidate(); saveSettings()
+            overlayView.flipV = !overlayView.flipV; overlayView.invalidate(); saveSettings()
         })
         panelInner.addView(row2)
 
         val row3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row3.addView(bigButton("⟳ Rotate 90°") {
-            overlay.rotationDeg = (overlay.rotationDeg + 90f) % 360f
-            overlay.invalidate(); overlay.onTransformChanged?.invoke(); saveSettings()
+            overlayView.rotationDeg = (overlayView.rotationDeg + 90f) % 360f
+            overlayView.invalidate(); overlayView.onTransformChanged?.invoke(); saveSettings()
         })
         freezeBtn = bigButton("❄ Freeze") { toggleFreeze() }
         row3.addView(freezeBtn)
         row3.addView(bigButton("⌂ Reset") {
-            overlay.resetTransform(); saveSettings(); toast("Picture centred and reset.")
+            overlayView.resetTransform(); saveSettings(); toast("Picture centred and reset.")
         })
         panelInner.addView(row3)
 
@@ -342,10 +342,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun toggleLock() {
-        overlay.locked = !overlay.locked
-        lockBtn.text = if (overlay.locked) "🔒 Locked" else "🔓 Lock"
-        hint.visibility = if (overlay.locked) View.GONE else View.VISIBLE
-        if (overlay.locked) {
+        overlayView.locked = !overlayView.locked
+        lockBtn.text = if (overlayView.locked) "🔒 Locked" else "🔓 Lock"
+        hint.visibility = if (overlayView.locked) View.GONE else View.VISIBLE
+        if (overlayView.locked) {
             panel.visibility = View.GONE
             toast("Locked — touching the screen won't move the picture. Tap Locked to unlock.")
         }
@@ -378,7 +378,7 @@ class MainActivity : ComponentActivity() {
                 val bmp = decodePhoto(uri) ?: throw IllegalStateException("could not decode")
                 runOnUiThread {
                     fullBitmap = bmp
-                    if (resetCrop) { cropFractions = null; overlay.resetTransform() }
+                    if (resetCrop) { cropFractions = null; overlayView.resetTransform() }
                     applyCrop()
                     prefs.edit().putString("photoUri", uri.toString()).apply()
                     if (!quiet) toast("Picture loaded — drag / pinch to line it up over your paper.")
@@ -443,8 +443,8 @@ class MainActivity : ComponentActivity() {
             val bmp = Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
             runOnUiThread {
                 if (gen == filterGeneration) {
-                    overlay.bitmap = bmp
-                    hint.visibility = if (overlay.locked) View.GONE else View.VISIBLE
+                    overlayView.bitmap = bmp
+                    hint.visibility = if (overlayView.locked) View.GONE else View.VISIBLE
                 }
             }
         }
@@ -502,7 +502,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun saveSettings() {
-        if (!::overlay.isInitialized) return
+        if (!::overlayView.isInitialized) return
         prefs.edit()
             .putString("mode", settings.mode.name)
             .putInt("threshold", settings.threshold)
@@ -511,11 +511,11 @@ class MainActivity : ComponentActivity() {
             .putInt("contrast", settings.contrast)
             .putBoolean("invert", settings.invert)
             .putInt("shadingLevels", settings.shadingLevels)
-            .putFloat("opacity", overlay.opacity)
-            .putBoolean("grid", overlay.gridOn)
-            .putFloat("cx", overlay.centerX).putFloat("cy", overlay.centerY)
-            .putFloat("scale", overlay.scale).putFloat("rot", overlay.rotationDeg)
-            .putBoolean("flipH", overlay.flipH).putBoolean("flipV", overlay.flipV)
+            .putFloat("opacity", overlayView.opacity)
+            .putBoolean("grid", overlayView.gridOn)
+            .putFloat("cx", overlayView.centerX).putFloat("cy", overlayView.centerY)
+            .putFloat("scale", overlayView.scale).putFloat("rot", overlayView.rotationDeg)
+            .putBoolean("flipH", overlayView.flipH).putBoolean("flipV", overlayView.flipV)
             .putString("crop", cropFractions?.joinToString(","))
             .apply()
     }
