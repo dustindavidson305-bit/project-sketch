@@ -39,7 +39,8 @@ class FiltersTest {
 
     @Test fun lightnessDirections() {
         assertEquals(100, Filters.lightnessChannel(100, 0))
-        assertEquals(255, Filters.lightnessChannel(100, 100))
+        assertTrue(Filters.lightnessChannel(100, 100) > 200)
+        assertEquals(255, Filters.lightnessChannel(255, 100))
         assertEquals(0, Filters.lightnessChannel(100, -100))
         assertEquals(0, Filters.lightnessChannel(0, 50))     // black stays black when lightening
         assertTrue(Filters.lightnessChannel(100, 50) > 100)
@@ -50,7 +51,7 @@ class FiltersTest {
         assertEquals(100, Filters.brightnessChannel(100, 0))
         assertEquals(255, Filters.brightnessChannel(200, 100))
         assertEquals(0, Filters.brightnessChannel(50, -100))
-        assertEquals(150, Filters.brightnessChannel(100, 20)) // +51
+        assertEquals(151, Filters.brightnessChannel(100, 20)) // +51
     }
 
     @Test fun contrastPunch() {

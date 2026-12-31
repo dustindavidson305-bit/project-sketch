@@ -80,7 +80,8 @@ object Filters {
      */
     fun lightnessChannel(v: Int, lightness: Int): Int {
         val l = lightness.coerceIn(-100, 100) / 100.0
-        val out = if (l >= 0) v + (255 - v) * l else v * (1.0 + l)
+        // Positive: gamma lift (pure black/white stay put, mids rise). Negative: scale to black.
+        val out = if (l >= 0) 255.0 * Math.pow(v / 255.0, 1.0 - l * 0.85) else v * (1.0 + l)
         return out.roundToInt().coerceIn(0, 255)
     }
 
