@@ -24,7 +24,7 @@ class OverlayView(context: Context) : View(context) {
     var opacity: Float = 0.55f
         set(value) { field = value.coerceIn(0.05f, 1f); invalidate() }
     var locked: Boolean = false
-    var showGrid: Boolean = false
+    var gridOn: Boolean = false
         set(value) { field = value; invalidate() }
 
     // Transform state (persisted by the activity)
@@ -79,7 +79,7 @@ class OverlayView(context: Context) : View(context) {
             paint.alpha = (opacity * 255).toInt().coerceIn(0, 255)
             canvas.drawBitmap(bmp, matrix, paint)
         }
-        if (showGrid && width > 0) {
+        if (gridOn && width > 0) {
             val cols = 4; val rows = 6
             for (i in 1 until cols) {
                 val x = width * i / cols.toFloat()

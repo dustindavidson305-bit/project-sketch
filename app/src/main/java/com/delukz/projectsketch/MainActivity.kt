@@ -189,7 +189,7 @@ class MainActivity : ComponentActivity() {
         overlay = OverlayView(this).apply {
             layoutParams = FrameLayout.LayoutParams(-1, -1)
             opacity = prefs.getFloat("opacity", 0.55f)
-            showGrid = prefs.getBoolean("grid", false)
+            gridOn = prefs.getBoolean("grid", false)
             centerX = prefs.getFloat("cx", -1f); centerY = prefs.getFloat("cy", -1f)
             scale = prefs.getFloat("scale", 1f); rotationDeg = prefs.getFloat("rot", 0f)
             flipH = prefs.getBoolean("flipH", false); flipV = prefs.getBoolean("flipV", false)
@@ -286,9 +286,9 @@ class MainActivity : ComponentActivity() {
         })
         checks.addView(CheckBox(this).apply {
             text = "Grid"; setTextColor(Color.WHITE); textSize = 16f
-            isChecked = overlay.showGrid
+            isChecked = overlay.gridOn
             layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f)
-            setOnCheckedChangeListener { _, c -> overlay.showGrid = c }
+            setOnCheckedChangeListener { _, c -> overlay.gridOn = c }
         })
         panelInner.addView(checks)
 
@@ -512,7 +512,7 @@ class MainActivity : ComponentActivity() {
             .putBoolean("invert", settings.invert)
             .putInt("shadingLevels", settings.shadingLevels)
             .putFloat("opacity", overlay.opacity)
-            .putBoolean("grid", overlay.showGrid)
+            .putBoolean("grid", overlay.gridOn)
             .putFloat("cx", overlay.centerX).putFloat("cy", overlay.centerY)
             .putFloat("scale", overlay.scale).putFloat("rot", overlay.rotationDeg)
             .putBoolean("flipH", overlay.flipH).putBoolean("flipV", overlay.flipV)
