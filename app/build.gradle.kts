@@ -3,7 +3,7 @@ plugins {
 }
 android {
     namespace = "com.delukz.projectsketch"
-    compileSdk { version = release(35) }
+    compileSdk { version = release(36) }
     defaultConfig {
         applicationId = "com.delukz.projectsketch"
         minSdk = 29
